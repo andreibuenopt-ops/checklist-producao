@@ -14,6 +14,7 @@ from src.ecoresinator import (
     definir_colaborador_ecoresinator,
     obter_ou_criar_ecoresinator,
     salvar_ecoresinator,
+    tem_leituras_digitadas,
 )
 from src.fotos import baixar_miniatura, enviar_foto_ecoresinator, listar_fotos_ecoresinator
 from src.models import nomes_usuarios, obter_logo_bytes_com_fallback
@@ -21,19 +22,6 @@ from src.pdf_ecoresinator import gerar_pdf_ecoresinator
 from src.turno_ui import escolher_turno
 
 MAX_FOTOS_ECO = 8
-
-
-def tem_leituras_digitadas(checklist: dict) -> bool:
-    """True se alguma leitura/parâmetro foi digitado e salvo (alternativa à foto)."""
-    if any(
-        l.get(c) not in (None, "") for l in (checklist.get("leituras_bicos") or [])
-        for c in ("vazao_lmin", "eficiencia_pct", "abertura_valvula_pct")
-    ):
-        return True
-    return any(
-        checklist.get(c) not in (None, "", 0, 0.0)
-        for c in (*CAMPOS_GLOBAIS_SIMNAO, *CAMPOS_GLOBAIS_NUMERICOS, *CAMPOS_GLOBAIS_TEXTO)
-    )
 
 
 def _mostrar_fotos(fotos: list):

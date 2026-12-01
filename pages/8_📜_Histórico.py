@@ -6,6 +6,10 @@ import streamlit as st
 
 from src.auth import exigir_login
 from src.historico_ui import botao_pdf_checklist, renderizar_checklist_folha, renderizar_checklist_somente_leitura
+from src.ecoresinator import concluir_ecoresinator, listar_pendentes_ecoresinator
+from src.ecoresinator_hist import rotulo_turno
+from src.ecoresinator_hist_ui import renderizar_historico_ecoresinator
+from src.ecoresinator_ui import renderizar_ecoresinator_somente_leitura
 from src.paradas import TIPOS_CURTOS, listar_paradas_periodo, obter_parada_completa
 from src.paradas_ui import botao_pdf_parada, renderizar_parada_somente_leitura
 from src.models import (
@@ -15,6 +19,7 @@ from src.models import (
     listar_pendentes_assinatura,
     listar_templates,
     obter_checklist_completo,
+    nomes_usuarios,
     obter_logo_bytes_com_fallback,
 )
 from src.equipes_logica import filtrar_checklists
@@ -60,7 +65,7 @@ if st.button("🔄 Atualizar dados", help="Os dados ficam em memória por 3 min.
 equipe_sel, indice_equipe = seletor_equipe("hist")
 if equipe_sel:
     st.caption(f"👥 Mostrando só o que foi preenchido ou assinado por pessoas da **{equipe_sel['nome']}**.")
-aba_hist, aba_pend, aba_par = st.tabs(["📜 Histórico", "✍️ Pendentes de assinatura", "🛑 Paradas"])
+aba_hist, aba_pend, aba_eco, aba_par = st.tabs(["📜 Histórico", "✍️ Pendentes de assinatura", "🧪 Ecoresinator", "🛑 Paradas"])
 
 
 def _rotulo(c: dict, pessoas: dict | None = None) -> str:
@@ -182,6 +187,39 @@ with aba_pend:
             st.cache_data.clear()
             st.success("Checklist assinado. ✅")
             st.rerun()
+
+    # ---- Ecoresinator: mesma regra (turno encerrado + algum registro + sem assinatura) ----
+    st.divider()
+    st.markdown("#### 🧪 Ecoresinator pendente de assinatura")
+    try:
+        pend_eco = listar_pendentes_ecoresinator(usuario.id if so_meus else None)
+    except Exception:
+        pend_eco = []
+        st.caption("Não consegui carregar as pendências do Ecoresinator agora.")
+    if indice_equipe is not None:
+        pend_eco = filtrar_checklists(pend_eco, indice_equipe)
+    if not pend_eco:
+        st.success("Nenhum Ecoresinator pendente de assinatura. ✅")
+    else:
+        def _rotulo_eco(r):
+            d = str(r["data"])[:10]
+            return f"{d[8:10]}/{d[5:7]} · {rotulo_turno(r['turno_id'])} · 🟡 sem assinatura"
+
+        eco_sel = st.selectbox("Rotina pendente", pend_eco, format_func=_rotulo_eco, key="pend_eco_sel")
+        _nomes_e = nomes_usuarios((eco_sel.get("colaborador_id"), eco_sel.get("supervisor_id")))
+        renderizar_ecoresinator_somente_leitura(eco_sel, NOME_TURNO[eco_sel["turno_id"]], _nomes_e)
+        com_eco = st.text_area("Comentário (opcional)", value=eco_sel.get("comentario") or "", key=f"pend_eco_com_{eco_sel['id']}")
+        if st.button("✅ Assinar e concluir (Ecoresinator)", type="primary", key=f"pend_eco_ass_{eco_sel['id']}"):
+            concluir_ecoresinator(eco_sel["id"], usuario.id, com_eco.strip())
+            st.cache_data.clear()
+            st.success("Ecoresinator assinado. ✅")
+            st.rerun()
+
+# ---------------------------------------------------------------------
+# Ecoresinator (histórico: grade dia × turno, abrir registro, PDF)
+# ---------------------------------------------------------------------
+with aba_eco:
+    renderizar_historico_ecoresinator()
 
 # ---------------------------------------------------------------------
 # Paradas de linha (histórico)

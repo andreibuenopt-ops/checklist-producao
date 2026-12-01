@@ -477,3 +477,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 - Cada foto aceita "📝 Explicar a foto (opcional)" (até 300 caracteres); aparece na tela e no PDF. Requer `sql/migration_foto_legenda.sql`; sem ela a foto salva normalmente, só sem a explicação.
 - Compressão mais forte: ~60 KB por foto (antes ~110 KB), lado máx. 900 px, miniatura 200 px. Fotos antigas não são alteradas.
 - Foto pode ser anexada depois (qualquer visita com o checklist aberto). Foto feita no modo offline ainda não leva legenda.
+
+## Ecoresinator no Histórico e nas Pendentes
+- 📜 Histórico → aba **🧪 Ecoresinator**: grade dia × turno, abrir registro, PDF, evolução (mesma tela da página 🧪).
+- ✍️ Pendentes de assinatura → bloco **🧪 Ecoresinator**: rotinas de turnos encerrados, sem assinatura e com foto ou leitura digitada. Assina e conta no dia em que foi feita. Rotina vazia não entra. Respeita filtro de equipe e "só os meus" (produção).

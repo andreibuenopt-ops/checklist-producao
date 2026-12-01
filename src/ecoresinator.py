@@ -6,9 +6,10 @@ uma vez por turno "logo na primeira hora" — sem horário fixo, o
 operador registra a hora real que fez a rotina. Por isso vive fora do
 motor genérico de checklist_templates/itens/horarios/respostas.
 """
-from datetime import date
+from datetime import date, timedelta
 
 from src.db import supabase
+from src.turnos import chave_ordem, turno_e_data_referencia
 
 NUMERO_BICOS = 14
 
@@ -121,3 +122,43 @@ def ecoresinator_historico(inicio: date, fim: date) -> list:
         .execute()
     )
     return res.data
+
+
+def tem_leituras_digitadas(checklist: dict) -> bool:
+    """True se alguma leitura/parâmetro foi digitado e salvo (alternativa à foto)."""
+    if any(
+        l.get(c) not in (None, "") for l in (checklist.get("leituras_bicos") or [])
+        for c in ("vazao_lmin", "eficiencia_pct", "abertura_valvula_pct")
+    ):
+        return True
+    return any(
+        checklist.get(c) not in (None, "", 0, 0.0)
+        for c in (*CAMPOS_GLOBAIS_SIMNAO, *CAMPOS_GLOBAIS_NUMERICOS, *CAMPOS_GLOBAIS_TEXTO)
+    )
+
+
+def listar_pendentes_ecoresinator(colaborador_id: str | None = None, dias: int = 30) -> list:
+    """Rotinas de turnos que JÁ ACABARAM, ainda sem assinatura, com algum registro
+    (foto ou leitura digitada). Rotina aberta e vazia não entra: assinar em branco
+    contaria como feita sem ter sido. Mesma regra dos checklists gerais."""
+    atual = turno_e_data_referencia()
+    q = (
+        supabase.table("ecoresinator_checklists").select("*").neq("status", "completo")
+        .gte("data", (atual.data_referencia - timedelta(days=dias)).isoformat())
+    )
+    if colaborador_id:
+        q = q.eq("colaborador_id", colaborador_id)
+    chave_atual = chave_ordem(atual.turno_id, atual.data_referencia)
+    passados = [
+        r for r in q.order("data", desc=True).limit(500).execute().data
+        if chave_ordem(r["turno_id"], date.fromisoformat(str(r["data"])[:10])) < chave_atual
+    ]
+    com_foto: set = set()
+    ids = [r["id"] for r in passados]
+    try:
+        for i in range(0, len(ids), 40):
+            for f in supabase.table("ecoresinator_fotos").select("ecoresinator_id").in_("ecoresinator_id", ids[i:i + 40]).execute().data:
+                com_foto.add(f["ecoresinator_id"])
+    except Exception:          # tabela de fotos ainda não criada
+        pass
+    return [r for r in passados if r["id"] in com_foto or tem_leituras_digitadas(r)]
