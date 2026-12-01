@@ -472,3 +472,8 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 
 ## Offline: preparo automático
 - Ao abrir 📴 Modo offline com internet, o aparelho se atualiza sozinho se o pacote tiver >12 h, for de outro usuário ou não existir. Ninguém precisa lembrar de preparar.
+
+## Fotos: legenda opcional e menor peso
+- Cada foto aceita "📝 Explicar a foto (opcional)" (até 300 caracteres); aparece na tela e no PDF. Requer `sql/migration_foto_legenda.sql`; sem ela a foto salva normalmente, só sem a explicação.
+- Compressão mais forte: ~60 KB por foto (antes ~110 KB), lado máx. 900 px, miniatura 200 px. Fotos antigas não são alteradas.
+- Foto pode ser anexada depois (qualquer visita com o checklist aberto). Foto feita no modo offline ainda não leva legenda.

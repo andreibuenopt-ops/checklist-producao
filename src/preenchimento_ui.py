@@ -168,13 +168,21 @@ def renderizar_preenchimento(usuario, template: dict):
                     st.image(baixar_miniatura(f["caminho"]), width=120)
                 except Exception:
                     st.caption("(foto salva, miniatura indisponível)")
+                if f.get("legenda"):
+                    st.caption(f"📝 {f['legenda']}")
             if restante > 0:
                 st.file_uploader(
                     "Foto", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True,
                     key=f"foto_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}",
                     label_visibility="collapsed",
                     help=f"No celular, escolha 'Tirar foto'. Enviada ao apertar \"Atualizar respostas\" "
-                         f"(até {MAX_FOTOS_POR_ITEM} por pergunta).",
+                         f"(até {MAX_FOTOS_POR_ITEM} por pergunta). Pode anexar depois, em qualquer visita "
+                         f"enquanto o checklist estiver aberto.",
+                )
+                st.text_input(
+                    "📝 Explicar a foto (opcional)", max_chars=300,
+                    key=f"legenda_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}",
+                    placeholder="O que aparece na foto / o que foi encontrado",
                 )
             else:
                 st.caption(f"Limite de {MAX_FOTOS_POR_ITEM} fotos atingido nesta pergunta.")
@@ -368,7 +376,10 @@ def renderizar_preenchimento(usuario, template: dict):
                 acima_do_limite += max(len(arquivos) - vaga, 0)
                 for arquivo in arquivos[:vaga]:
                     try:
-                        enviar_foto(checklist["id"], item["id"], horario["id"], arquivo.getvalue(), usuario.id)
+                        enviar_foto(
+                            checklist["id"], item["id"], horario["id"], arquivo.getvalue(), usuario.id,
+                            legenda=st.session_state.get(f"legenda_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}") or "",
+                        )
                         fotos_enviadas += 1
                         recem_enviadas.add(chave_item)
                     except Exception as e:

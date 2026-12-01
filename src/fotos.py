@@ -5,7 +5,7 @@ o banco guarda só o caminho (tabela checklist_fotos).
 
 PESO (plano free do Supabase: 1 GB de arquivos, 5 GB de tráfego/mês):
 - cada foto é reduzida pra no máx. 1024 px e recomprimida até caber em
-  ~110 KB (foto de celular tem 3-8 MB);
+  ~60 KB (foto de celular tem 3-8 MB);
 - junto vai uma MINIATURA de 240 px (~8 KB), usada nas telas — o arquivo
   grande só é baixado pro PDF. Isso corta o tráfego em ~10x;
 - no máximo 3 fotos por item/ronda;
@@ -24,11 +24,12 @@ from src.db import supabase
 from src.turnos import agora_local
 
 BUCKET = "checklist-fotos"
-MAX_LADO = 1024
-LIMITE_BYTES = 110_000
-QUALIDADES = (62, 54, 46, 38)
-MAX_LADO_MINIATURA = 240
-QUALIDADE_MINIATURA = 55
+MAX_LADO = 900
+LIMITE_BYTES = 60_000       # era 110 KB: ~45% menos espaço por foto
+QUALIDADES = (58, 50, 42, 34)
+MAX_LADO_MINIATURA = 200
+QUALIDADE_MINIATURA = 50
+MAX_LEGENDA = 300
 MAX_FOTOS_POR_ITEM = 3      # por item, por ronda (somando as já salvas)
 
 
@@ -97,16 +98,25 @@ def _subir(caminho: str, conteudo: bytes, registrar):
 
 
 def enviar_foto(checklist_id: str, item_id: str, horario_id: str, conteudo: bytes, usuario_id: str,
-                id_cliente: str | None = None) -> dict:
+                id_cliente: str | None = None, legenda: str = "") -> dict:
     """Foto de um item de checklist: comprime, sobe foto + miniatura e registra.
     `id_cliente` (modo offline) entra no nome do arquivo: serve pra reconhecer
     uma foto que já subiu e não duplicar quando o envio é repetido."""
     sufixo = (id_cliente or uuid.uuid4().hex)[:12]
     caminho = f"{checklist_id}/{item_id}_{horario_id}_{sufixo}.jpg"
-    return _subir(caminho, conteudo, lambda: supabase.table("checklist_fotos").insert({
-        "checklist_id": checklist_id, "item_id": item_id, "horario_id": horario_id,
-        "caminho": caminho, "enviado_por": usuario_id,
-    }).execute().data[0])
+    legenda = (legenda or "").strip()[:MAX_LEGENDA]
+
+    def _registrar():
+        linha = {"checklist_id": checklist_id, "item_id": item_id, "horario_id": horario_id,
+                 "caminho": caminho, "enviado_por": usuario_id}
+        if legenda:
+            try:
+                return supabase.table("checklist_fotos").insert({**linha, "legenda": legenda}).execute().data[0]
+            except Exception:       # coluna `legenda` ainda não criada: salva a foto sem a explicação
+                pass
+        return supabase.table("checklist_fotos").insert(linha).execute().data[0]
+
+    return _subir(caminho, conteudo, _registrar)
 
 
 def enviar_foto_parada(parada_id: str, item_id: str, conteudo: bytes, usuario_id: str) -> dict:
@@ -142,7 +152,7 @@ def listar_fotos_parada(parada_id: str) -> list[dict]:
 def listar_fotos(checklist_id: str) -> list[dict]:
     res = (
         supabase.table("checklist_fotos")
-        .select("id, item_id, horario_id, caminho, enviado_em")
+        .select("*")
         .eq("checklist_id", checklist_id)
         .order("enviado_em")
         .execute()

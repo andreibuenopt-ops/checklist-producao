@@ -174,6 +174,8 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
                 f"Ronda {rondas.get(f['horario_id'], '-')} — "
                 f"{texto_seguro(perguntas.get(f['item_id'], ''))[:110]}"
             )
+            if f.get("legenda"):
+                legenda += f"<br/><i>{texto_seguro(f['legenda'])[:300]}</i>"
             try:
                 img = RLImage(io.BytesIO(f["bytes"]))
                 escala = min(80 * mm / img.imageWidth, 60 * mm / img.imageHeight, 1.0)

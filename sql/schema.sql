@@ -1030,3 +1030,6 @@ create policy "app_full_access" on equipe_membros for all using (true) with chec
 -- ---------------------------------------------------------------------
 alter table checklist_template_itens add column if not exists ativo boolean not null default true;
 create index if not exists idx_itens_ativo on checklist_template_itens (template_id, ativo);
+
+-- Legenda opcional da foto
+alter table checklist_fotos add column if not exists legenda text not null default '';
