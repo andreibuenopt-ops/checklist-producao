@@ -481,3 +481,6 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 ## Ecoresinator no Histórico e nas Pendentes
 - 📜 Histórico → aba **🧪 Ecoresinator**: grade dia × turno, abrir registro, PDF, evolução (mesma tela da página 🧪).
 - ✍️ Pendentes de assinatura → bloco **🧪 Ecoresinator**: rotinas de turnos encerrados, sem assinatura e com foto ou leitura digitada. Assina e conta no dia em que foi feita. Rotina vazia não entra. Respeita filtro de equipe e "só os meus" (produção).
+
+## Página 📖 Como usar (passo a passo + PDF)
+- Conteúdo único em `src/guia_uso.py` (`SECOES`): alimenta a página na tela e o PDF. **Ao mudar uma funcionalidade, atualize o texto lá.**
