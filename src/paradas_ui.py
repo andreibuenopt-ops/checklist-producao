@@ -2,6 +2,7 @@
 pergunta), visão somente leitura e PDF sob demanda."""
 import streamlit as st
 
+from src.foto_ui import captar_fotos, ler_fotos
 from src.fotos import MAX_FOTOS_POR_ITEM, baixar_miniatura, enviar_foto_parada, listar_fotos_parada
 from src.paradas import (
     TIPOS,
@@ -146,11 +147,8 @@ def renderizar_parada(usuario, parada_id: str, logo_bytes=None):
                 except Exception:
                     st.caption("(foto salva, miniatura indisponível)")
             if len(fotos_item) < MAX_FOTOS_POR_ITEM:
-                st.file_uploader(
-                    "Foto", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True,
-                    key=f"pf_{parada_id}_{item['id']}_{versao}", label_visibility="collapsed",
-                    help=f"No celular, escolha 'Tirar foto'. Enviada ao apertar \"Atualizar respostas\" (até {MAX_FOTOS_POR_ITEM} por pergunta).",
-                )
+                captar_fotos(f"pf_{parada_id}_{item['id']}", MAX_FOTOS_POR_ITEM - len(fotos_item), versao)
+                st.caption(f"Até {MAX_FOTOS_POR_ITEM} por pergunta. Enviadas ao apertar \"Atualizar respostas\".")
             else:
                 st.caption(f"Limite de {MAX_FOTOS_POR_ITEM} fotos atingido nesta pergunta.")
             st.markdown("---")
@@ -179,12 +177,12 @@ def renderizar_parada(usuario, parada_id: str, logo_bytes=None):
 
         enviadas, erros, acima, recem = 0, [], 0, set()
         for item in itens:
-            arquivos = st.session_state.get(f"pf_{parada_id}_{item['id']}_{versao}") or []
+            arquivos = ler_fotos(f"pf_{parada_id}_{item['id']}", versao)
             vaga = max(MAX_FOTOS_POR_ITEM - len(fotos_salvas.get(item["id"], [])), 0)
             acima += max(len(arquivos) - vaga, 0)
             for arq in arquivos[:vaga]:
                 try:
-                    enviar_foto_parada(parada_id, item["id"], arq.getvalue(), usuario.id)
+                    enviar_foto_parada(parada_id, item["id"], arq, usuario.id)
                     enviadas += 1
                     recem.add(item["id"])
                 except Exception as e:

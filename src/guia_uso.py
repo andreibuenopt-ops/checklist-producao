@@ -43,7 +43,7 @@ SECOES = [
       "Algumas perguntas têm **sub-perguntas**: elas só aparecem quando a pergunta principal for **Sim** "
       "(ex.: “Houve parada programada?”).",
       "Perguntas de texto livre pedem uma descrição escrita.",
-      "**Fotos:** toque em “Adicionar foto” (no celular escolha *Tirar foto*). Até 3 por pergunta. "
+      "**Fotos:** toque em **📷 Tirar foto** (abre a câmera direto; a foto volta sozinha, sem passar pela galeria) ou **🖼️ Galeria**. Até 3 por pergunta. "
       "Em perguntas com **foto obrigatória** o checklist não fecha sem ela. "
       "Use “📝 Explicar a foto” (opcional) para dizer o que aparece nela.",
       "Toque em **💾 Atualizar respostas** para gravar. Dá para voltar depois e completar o que faltou, "

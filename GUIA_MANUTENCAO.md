@@ -486,3 +486,9 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 - Conteúdo único em `src/guia_uso.py` (`SECOES`): alimenta a página na tela e o PDF. **Ao mudar uma funcionalidade, atualize o texto lá.**
 
 - Pendentes do Ecoresinator agora incluem a rotina do **turno atual** (marcada); rotina sem foto nem leitura vai para um aviso "ℹ️ abertas SEM foto nem leitura".
+
+## Foto direto da câmera (`src/foto_ui.py`)
+- Componente v2 com `<input capture="environment">`: "📷 Tirar foto" abre a câmera e a foto volta sozinha; "🖼️ Galeria" escolhe do álbum. Usado nos checklists, na Parada e no Ecoresinator.
+- A foto é reduzida NO CELULAR (1280 px, JPEG) antes de subir: ~150 KB em vez de 4-8 MB, e o servidor ainda comprime para ~60 KB.
+- As fotos escolhidas ficam na tela (miniatura + ✕) e só vão para o banco ao confirmar o formulário ("Atualizar respostas"). Teste E2E: `E2E=1 pytest tests/test_foto_e2e.py`.
+- Se algum navegador embutido (WhatsApp, leitor de QR) não devolver a foto da câmera, abrir o link no Chrome resolve.

@@ -16,6 +16,7 @@ from src.ecoresinator import (
     salvar_ecoresinator,
     tem_leituras_digitadas,
 )
+from src.foto_ui import captar_fotos
 from src.fotos import carregar_bytes, baixar_miniatura, enviar_foto_ecoresinator, listar_fotos_ecoresinator
 from src.models import nomes_usuarios, obter_logo_bytes_com_fallback
 from src.pdf_ecoresinator import gerar_pdf_ecoresinator
@@ -149,16 +150,12 @@ def renderizar_ecoresinator(usuario):
     _mostrar_fotos(fotos_eco)
     versao = st.session_state.setdefault(f"eco_vfoto_{checklist['id']}", 0)
     if len(fotos_eco) < MAX_FOTOS_ECO:
-        novas = st.file_uploader(
-            "Foto", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True,
-            key=f"eco_foto_{checklist['id']}_{versao}", label_visibility="collapsed",
-            help=f"No celular, escolha 'Tirar foto'. Até {MAX_FOTOS_ECO} fotos.",
-        )
+        novas = captar_fotos(f"eco_{checklist['id']}", MAX_FOTOS_ECO - len(fotos_eco), versao)
         if novas and st.button("📤 Enviar fotos", type="primary", use_container_width=True):
             enviadas, falhas = 0, 0
-            for arq in novas[: MAX_FOTOS_ECO - len(fotos_eco)]:
+            for conteudo in novas:
                 try:
-                    enviar_foto_ecoresinator(checklist["id"], arq.getvalue(), usuario.id)
+                    enviar_foto_ecoresinator(checklist["id"], conteudo, usuario.id)
                     enviadas += 1
                 except Exception:
                     falhas += 1

@@ -27,6 +27,7 @@ import streamlit as st
 
 from src.auth import autenticar
 from src.rascunho import rascunho_local
+from src.foto_ui import captar_fotos, ler_fotos
 from src.fotos import (
     MAX_FOTOS_POR_ITEM, agrupar_por_item, baixar_miniatura, enviar_foto, listar_fotos, remover_fotos_de_itens,
 )
@@ -171,14 +172,9 @@ def renderizar_preenchimento(usuario, template: dict):
                 if f.get("legenda"):
                     st.caption(f"📝 {f['legenda']}")
             if restante > 0:
-                st.file_uploader(
-                    "Foto", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True,
-                    key=f"foto_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}",
-                    label_visibility="collapsed",
-                    help=f"No celular, escolha 'Tirar foto'. Enviada ao apertar \"Atualizar respostas\" "
-                         f"(até {MAX_FOTOS_POR_ITEM} por pergunta). Pode anexar depois, em qualquer visita "
-                         f"enquanto o checklist estiver aberto.",
-                )
+                captar_fotos(f"{checklist['id']}_{item['id']}_{horario['id']}", restante, versao_fotos)
+                st.caption(f"Até {MAX_FOTOS_POR_ITEM} por pergunta. Enviadas ao apertar \"Atualizar respostas\"; "
+                           "pode anexar depois, enquanto o checklist estiver aberto.")
                 st.text_input(
                     "📝 Explicar a foto (opcional)", max_chars=300,
                     key=f"legenda_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}",
@@ -371,13 +367,13 @@ def renderizar_preenchimento(usuario, template: dict):
                 return (respostas_salvas.get((item_id, _h["id"])) or {}).get("resposta")
             for item, _eh_filho in itens_da_ronda(itens, respostas_salvas, horario["id"], resposta_de=resposta_final):
                 chave_item = (item["id"], horario["id"])
-                arquivos = st.session_state.get(f"foto_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}") or []
+                arquivos = ler_fotos(f"{checklist['id']}_{item['id']}_{horario['id']}", versao_fotos)
                 vaga = max(MAX_FOTOS_POR_ITEM - len(fotos_salvas.get(chave_item, [])), 0)
                 acima_do_limite += max(len(arquivos) - vaga, 0)
                 for arquivo in arquivos[:vaga]:
                     try:
                         enviar_foto(
-                            checklist["id"], item["id"], horario["id"], arquivo.getvalue(), usuario.id,
+                            checklist["id"], item["id"], horario["id"], arquivo, usuario.id,
                             legenda=st.session_state.get(f"legenda_{checklist['id']}_{item['id']}_{horario['id']}_{versao_fotos}") or "",
                         )
                         fotos_enviadas += 1
