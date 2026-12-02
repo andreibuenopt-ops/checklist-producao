@@ -60,5 +60,19 @@ def test_pendentes_so_turno_encerrado_e_com_registro(monkeypatch):
         def execute(s): return SimpleNamespace(data=linhas if s.t == "ecoresinator_checklists" else [{"ecoresinator_id": "com_foto"}])
 
     monkeypatch.setattr(eco, "supabase", SimpleNamespace(table=lambda t: Q(t)))
-    ids = {r["id"] for r in eco.listar_pendentes_ecoresinator()}
-    assert ids == {"com_foto", "digitada"}
+    todas = eco.listar_pendentes_ecoresinator()
+    assert {r["id"] for r in todas if not r["vazio"]} == {"com_foto", "digitada", "turno_atual"}
+    assert {r["id"] for r in todas if r["vazio"]} == {"vazia"}
+    assert [r["id"] for r in todas if r["turno_atual"]] == ["turno_atual"]
+
+
+def test_pdf_do_ecoresinator_leva_as_fotos():
+    import io
+    from PIL import Image
+    from src.pdf_ecoresinator import gerar_pdf_ecoresinator
+    b = io.BytesIO(); Image.new("RGB", (800, 600), (200, 30, 30)).save(b, "JPEG")
+    base = {"checklist": {"data": "2026-12-01", "comentario": ""}, "turno_nome": "A Manhã", "leituras_bicos": [],
+            "colaborador_nome": "x", "supervisor_nome": "-"}
+    sem = gerar_pdf_ecoresinator(base)
+    com = gerar_pdf_ecoresinator({**base, "fotos": [{"bytes": b.getvalue()}] * 3})
+    assert com.startswith(b"%PDF") and len(com) > len(sem) + 3000

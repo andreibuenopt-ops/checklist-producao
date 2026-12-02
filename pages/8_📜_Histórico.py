@@ -198,12 +198,21 @@ with aba_pend:
         st.caption("Não consegui carregar as pendências do Ecoresinator agora.")
     if indice_equipe is not None:
         pend_eco = filtrar_checklists(pend_eco, indice_equipe)
+    vazias_eco = [r for r in pend_eco if r.get("vazio")]
+    pend_eco = [r for r in pend_eco if not r.get("vazio")]
+    if vazias_eco:
+        with st.expander(f"ℹ️ {len(vazias_eco)} rotina(s) abertas SEM foto nem leitura (não entram aqui)"):
+            st.caption("Foram abertas, mas ninguém enviou foto nem digitou leitura — não há o que assinar. "
+                       "Se a foto foi enviada e mesmo assim cai aqui, rode `sql/migration_ecoresinator_fotos.sql` no Supabase.")
+            for r in vazias_eco:
+                d = str(r["data"])[:10]
+                st.write(f"• {d[8:10]}/{d[5:7]} · {rotulo_turno(r['turno_id'])}")
     if not pend_eco:
         st.success("Nenhum Ecoresinator pendente de assinatura. ✅")
     else:
         def _rotulo_eco(r):
             d = str(r["data"])[:10]
-            return f"{d[8:10]}/{d[5:7]} · {rotulo_turno(r['turno_id'])} · 🟡 sem assinatura"
+            return f"{d[8:10]}/{d[5:7]} · {rotulo_turno(r['turno_id'])} · 🟡 sem assinatura" + (" (turno atual)" if r.get("turno_atual") else "")
 
         eco_sel = st.selectbox("Rotina pendente", pend_eco, format_func=_rotulo_eco, key="pend_eco_sel")
         _nomes_e = nomes_usuarios((eco_sel.get("colaborador_id"), eco_sel.get("supervisor_id")))

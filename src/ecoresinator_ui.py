@@ -16,7 +16,7 @@ from src.ecoresinator import (
     salvar_ecoresinator,
     tem_leituras_digitadas,
 )
-from src.fotos import baixar_miniatura, enviar_foto_ecoresinator, listar_fotos_ecoresinator
+from src.fotos import carregar_bytes, baixar_miniatura, enviar_foto_ecoresinator, listar_fotos_ecoresinator
 from src.models import nomes_usuarios, obter_logo_bytes_com_fallback
 from src.pdf_ecoresinator import gerar_pdf_ecoresinator
 from src.turno_ui import escolher_turno
@@ -101,6 +101,9 @@ def renderizar_ecoresinator_somente_leitura(checklist: dict, turno_nome: str, no
 
 
 def botao_pdf_ecoresinator(checklist: dict, turno_nome: str, nomes: dict, chave: str):
+    def _dados_pdf():          # baixa as fotos só quando o PDF é pedido (clique)
+        return {**dados_pdf, "fotos": carregar_bytes(_fotos_seguras(checklist["id"]))}
+
     dados_pdf = {
         "checklist": checklist, "turno_nome": turno_nome,
         "leituras_bicos": checklist.get("leituras_bicos", []),
@@ -109,7 +112,7 @@ def botao_pdf_ecoresinator(checklist: dict, turno_nome: str, nomes: dict, chave:
     }
     st.download_button(
         "⬇️ Exportar PDF desta rotina (opcional)",
-        data=lambda: gerar_pdf_ecoresinator(dados_pdf, obter_logo_bytes_com_fallback()), on_click="ignore",
+        data=lambda: gerar_pdf_ecoresinator(_dados_pdf(), obter_logo_bytes_com_fallback()), on_click="ignore",
         file_name=f"ecoresinator_{checklist['id']}.pdf", mime="application/pdf", key=f"pdf_eco_{chave}",
     )
 

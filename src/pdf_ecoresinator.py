@@ -10,6 +10,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     Image as RLImage,
+    KeepTogether,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -136,6 +137,27 @@ def gerar_pdf_ecoresinator(dados: dict, logo_bytes: bytes | None = None) -> byte
 
     elementos.append(Paragraph("Comentários", subtitulo_style))
     elementos.append(Paragraph(texto_seguro(checklist.get("comentario")) or "—", normal))
+
+    # Fotos da rotina (painel/leituras), 2 por linha.
+    fotos = [f for f in (dados.get("fotos") or []) if f.get("bytes")]
+    if fotos:
+        elementos.append(Spacer(1, 4 * mm))
+        elementos.append(Paragraph(f"Fotos da rotina ({len(fotos)})", subtitulo_style))
+        elementos.append(Spacer(1, 2 * mm))
+        celulas = []
+        for f in fotos:
+            try:
+                img = RLImage(io.BytesIO(f["bytes"]))
+                esc = min(110 * mm / img.imageWidth, 80 * mm / img.imageHeight, 1.0)
+                img.drawWidth, img.drawHeight = img.imageWidth * esc, img.imageHeight * esc
+                celulas.append(img)
+            except Exception:
+                continue
+        linhas_f = [celulas[i:i + 2] + [""] * (2 - len(celulas[i:i + 2])) for i in range(0, len(celulas), 2)]
+        for linha in linhas_f:
+            t = Table([linha], colWidths=[LARGURA_UTIL / 2] * 2)
+            t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+            elementos.append(KeepTogether(t))
 
     doc.build(elementos)
     buf.seek(0)

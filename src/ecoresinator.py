@@ -138,9 +138,9 @@ def tem_leituras_digitadas(checklist: dict) -> bool:
 
 
 def listar_pendentes_ecoresinator(colaborador_id: str | None = None, dias: int = 30) -> list:
-    """Rotinas de turnos que JÁ ACABARAM, ainda sem assinatura, com algum registro
-    (foto ou leitura digitada). Rotina aberta e vazia não entra: assinar em branco
-    contaria como feita sem ter sido. Mesma regra dos checklists gerais."""
+    """Rotinas ainda sem assinatura (status != completo), inclusive a do turno em andamento
+    (dá para assinar assim que o registro existe). Cada linha traz `vazio=True` quando não
+    tem foto nem leitura digitada — essas NÃO podem ser assinadas (seria assinar em branco)."""
     atual = turno_e_data_referencia()
     q = (
         supabase.table("ecoresinator_checklists").select("*").neq("status", "completo")
@@ -149,16 +149,20 @@ def listar_pendentes_ecoresinator(colaborador_id: str | None = None, dias: int =
     if colaborador_id:
         q = q.eq("colaborador_id", colaborador_id)
     chave_atual = chave_ordem(atual.turno_id, atual.data_referencia)
-    passados = [
-        r for r in q.order("data", desc=True).limit(500).execute().data
-        if chave_ordem(r["turno_id"], date.fromisoformat(str(r["data"])[:10])) < chave_atual
-    ]
+    linhas = q.order("data", desc=True).limit(500).execute().data
     com_foto: set = set()
-    ids = [r["id"] for r in passados]
+    ids = [r["id"] for r in linhas]
     try:
         for i in range(0, len(ids), 40):
             for f in supabase.table("ecoresinator_fotos").select("ecoresinator_id").in_("ecoresinator_id", ids[i:i + 40]).execute().data:
                 com_foto.add(f["ecoresinator_id"])
     except Exception:          # tabela de fotos ainda não criada
         pass
-    return [r for r in passados if r["id"] in com_foto or tem_leituras_digitadas(r)]
+    saida = []
+    for r in linhas:
+        chave = chave_ordem(r["turno_id"], date.fromisoformat(str(r["data"])[:10]))
+        if chave > chave_atual:
+            continue
+        saida.append({**r, "vazio": not (r["id"] in com_foto or tem_leituras_digitadas(r)),
+                      "turno_atual": chave == chave_atual})
+    return saida

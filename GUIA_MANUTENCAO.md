@@ -484,3 +484,5 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 
 ## Página 📖 Como usar (passo a passo + PDF)
 - Conteúdo único em `src/guia_uso.py` (`SECOES`): alimenta a página na tela e o PDF. **Ao mudar uma funcionalidade, atualize o texto lá.**
+
+- Pendentes do Ecoresinator agora incluem a rotina do **turno atual** (marcada); rotina sem foto nem leitura vai para um aviso "ℹ️ abertas SEM foto nem leitura".
