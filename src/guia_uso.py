@@ -96,7 +96,9 @@ SECOES = [
 
     ("9. Acompanhamento (supervisão e gestão)",
      "Telas de consulta e controle.",
-     ["**📜 Histórico:** todos os checklists por área, período, turno e turma. Abre a folha completa e exporta PDF.",
+     ["**📜 Histórico:** todos os checklists por área, período, turno e turma (📷 marca os que têm fotos; filtro “Só os que têm fotos”). "
+      "Ao abrir um checklist: **📷 Fotos deste checklist** (tamanho grande ou ZIP com todas), **📄 Baixar PDF (com fotos)** em um clique "
+      "e **✉️ Abrir e-mail** (baixe o PDF e anexe — o navegador não anexa sozinho).",
       "**📊 Dashboard** (supervisor e acima): resultados do dia ou de qualquer dia passado, itens críticos e PDF.",
       "**📈 Aderência** (supervisor e acima): quais checklists mais ficam sem fazer e relatório mensal de realização.",
       "**👥 Equipes:** o filtro de equipe mostra só o que foi feito ou assinado por pessoas daquela equipe.",

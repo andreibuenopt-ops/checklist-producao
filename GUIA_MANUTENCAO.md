@@ -492,3 +492,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 - A foto é reduzida NO CELULAR (1280 px, JPEG) antes de subir: ~150 KB em vez de 4-8 MB, e o servidor ainda comprime para ~60 KB.
 - As fotos escolhidas ficam na tela (miniatura + ✕) e só vão para o banco ao confirmar o formulário ("Atualizar respostas"). Teste E2E: `E2E=1 pytest tests/test_foto_e2e.py`.
 - Se algum navegador embutido (WhatsApp, leitor de QR) não devolver a foto da câmera, abrir o link no Chrome resolve.
+
+## Fotos e PDF no Histórico
+- Lista do Histórico marca 📷N nos checklists com fotos e tem filtro "Só os que têm fotos".
+- Checklist aberto: expander "📷 Fotos deste checklist" (grandes sob demanda, com pergunta/ronda/legenda) + ZIP lazy; "📄 Baixar PDF (com fotos)" gera na hora (um clique); "✉️ Abrir e-mail" é só `mailto:` (não anexa).

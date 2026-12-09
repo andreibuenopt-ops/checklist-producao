@@ -13,7 +13,9 @@ PESO (plano free do Supabase: 1 GB de arquivos, 5 GB de tráfego/mês):
 Resultado: ~110 KB x 3 fotos x algumas dezenas por dia ainda cabe em meses.
 """
 import io
+import re
 import uuid
+import zipfile
 from collections import defaultdict
 from datetime import timedelta
 
@@ -169,6 +171,30 @@ def agrupar_por_item(fotos: list[dict]) -> dict:
 
 
 @st.cache_data(show_spinner=False, max_entries=300)
+def contar_fotos_por_checklist(checklist_ids: list[str]) -> dict:
+    """{checklist_id: nº de fotos} — para marcar 📷 na lista do Histórico (consulta em lotes)."""
+    cont: dict = defaultdict(int)
+    ids = list(checklist_ids)
+    for i in range(0, len(ids), 40):
+        for f in supabase.table("checklist_fotos").select("checklist_id").in_("checklist_id", ids[i:i + 40]).limit(5000).execute().data:
+            cont[f["checklist_id"]] += 1
+    return dict(cont)
+
+
+def nome_arquivo_foto(n: int, pergunta: str) -> str:
+    base = re.sub(r"[^A-Za-z0-9]+", "_", pergunta or "foto").strip("_")[:50] or "foto"
+    return f"{n:02d}_{base}.jpg"
+
+
+def zip_fotos(fotos: list[dict], perguntas: dict) -> bytes:
+    """ZIP com as fotos inteiras (JPEG) — para mandar/guardar tudo de uma vez."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:    # JPEG já é comprimido
+        for n, f in enumerate(carregar_bytes(fotos), 1):
+            z.writestr(nome_arquivo_foto(n, perguntas.get(f.get("item_id"), "")), f["bytes"])
+    return buf.getvalue()
+
+
 def baixar_miniatura(caminho: str) -> bytes:
     """Miniatura (~8 KB) — é o que as telas mostram."""
     return supabase.storage.from_(BUCKET).download(caminho_miniatura(caminho))

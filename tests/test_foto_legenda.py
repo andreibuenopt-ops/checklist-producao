@@ -51,3 +51,28 @@ def test_sem_legenda_nao_manda_a_coluna(fotos, monkeypatch):
 def test_foto_nova_fica_pequena(fotos):
     out = fotos.comprimir_imagem(_jpg())
     assert len(out) <= 60_000 and max(Image.open(io.BytesIO(out)).size) <= 900
+
+
+def test_zip_das_fotos_do_checklist(monkeypatch):
+    import io
+    import zipfile
+
+    import src.fotos as f
+    monkeypatch.setattr(f, "baixar_foto", lambda c: b"JPG" + c.encode())
+    z = f.zip_fotos([{"item_id": "i1", "caminho": "a"}, {"item_id": "i2", "caminho": "b"}], {"i1": "Pressão da bomba / óleo?", "i2": ""})
+    nomes = zipfile.ZipFile(io.BytesIO(z)).namelist()
+    assert nomes == ["01_Press_o_da_bomba_leo.jpg", "02_foto.jpg"]
+
+
+def test_contar_fotos_por_checklist(monkeypatch):
+    from types import SimpleNamespace
+
+    import src.fotos as f
+
+    class Q:
+        def select(s, *a): return s
+        def in_(s, *a): return s
+        def limit(s, *a): return s
+        def execute(s): return SimpleNamespace(data=[{"checklist_id": "a"}, {"checklist_id": "a"}, {"checklist_id": "b"}])
+    monkeypatch.setattr(f, "supabase", SimpleNamespace(table=lambda t: Q()))
+    assert f.contar_fotos_por_checklist(["a", "b", "c"]) == {"a": 2, "b": 1}

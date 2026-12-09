@@ -8,7 +8,7 @@ import html
 
 import streamlit as st
 
-from src.fotos import agrupar_por_item, baixar_miniatura
+from src.fotos import agrupar_por_item, baixar_foto, baixar_miniatura, zip_fotos
 from src.itens import itens_da_ronda
 from src.pdf_checklist import gerar_pdf_checklist
 from src.turnos import LETRA_TURNO, formatar_datahora_local
@@ -214,17 +214,45 @@ def renderizar_checklist_folha(dados: dict):
     st.markdown("".join(partes), unsafe_allow_html=True)
 
 
-def botao_pdf_checklist(checklist_id: str, logo_bytes, obter_dados, chave: str):
-    """PDF sob demanda: só baixa as fotos inteiras e gera o arquivo quando
-    a pessoa pede (antes gerava a cada vez que a tela abria — pesado e com
-    muito tráfego do Storage). `obter_dados(checklist_id)` devolve o pacote
-    completo (com fotos)."""
-    chave_pdf = f"pdf_{chave}_{checklist_id}"
-    if st.button("📄 Gerar PDF", key=f"gerar_{chave_pdf}"):
-        with st.spinner("Gerando PDF…"):
-            st.session_state[chave_pdf] = gerar_pdf_checklist(obter_dados(checklist_id), logo_bytes)
-    if chave_pdf in st.session_state:
+def bloco_fotos_checklist(dados: dict, chave: str):
+    """Todas as fotos do checklist em tamanho grande (sob demanda) + ZIP para baixar de uma vez."""
+    fotos = dados.get("fotos") or []
+    if not fotos:
+        st.caption("📷 Este checklist não tem fotos.")
+        return
+    perguntas = {i["id"]: i["pergunta"] for i in dados.get("itens", [])}
+    horarios = {h["id"]: str(h.get("horario_programado", ""))[:5] for h in dados.get("horarios", [])}
+    id_ck = dados["checklist"]["id"]
+    with st.expander(f"📷 Fotos deste checklist ({len(fotos)})", expanded=False):
         st.download_button(
-            "⬇️ Baixar PDF", data=st.session_state[chave_pdf],
-            file_name=f"checklist_{checklist_id}.pdf", mime="application/pdf", key=f"baixar_{chave_pdf}",
+            "⬇️ Baixar todas as fotos (ZIP)", data=lambda: zip_fotos(fotos, perguntas), on_click="ignore",
+            file_name=f"fotos_checklist_{id_ck}.zip", mime="application/zip", key=f"zip_{chave}_{id_ck}",
         )
+        if st.toggle("Ver em tamanho grande", key=f"grande_{chave}_{id_ck}"):
+            for f in fotos:
+                st.markdown(f"**{perguntas.get(f.get('item_id'), 'Pergunta removida')}** · ronda {horarios.get(f.get('horario_id'), '—')}"
+                            f" · {formatar_datahora_local(f.get('enviado_em'))}")
+                if f.get("legenda"):
+                    st.caption(f"📝 {f['legenda']}")
+                try:
+                    st.image(baixar_foto(f["caminho"]), use_container_width=True)
+                except Exception:
+                    st.caption("(foto indisponível)")
+        else:
+            st.caption("Ative “Ver em tamanho grande” para abrir as fotos inteiras (ou baixe o ZIP).")
+
+
+def botao_pdf_checklist(checklist_id: str, logo_bytes, obter_dados, chave: str):
+    """Um clique: gera o PDF (com as fotos) na hora e baixa. Mais um atalho para abrir o e-mail
+    já com assunto e texto — o navegador não anexa sozinho, então o PDF baixado é anexado à mão."""
+    c1, c2 = st.columns(2)
+    c1.download_button(
+        "📄 Baixar PDF (com fotos)", data=lambda: gerar_pdf_checklist(obter_dados(checklist_id), logo_bytes),
+        on_click="ignore", file_name=f"checklist_{checklist_id}.pdf", mime="application/pdf",
+        key=f"baixar_pdf_{chave}_{checklist_id}", type="primary", use_container_width=True,
+    )
+    from urllib.parse import quote
+    assunto = quote("Checklist de inspeção — PDF em anexo")
+    corpo = quote("Segue em anexo o PDF do checklist.\n\n(Anexe o arquivo baixado antes de enviar.)")
+    c2.link_button("✉️ Abrir e-mail", f"mailto:?subject={assunto}&body={corpo}", use_container_width=True,
+                   help="Baixe o PDF primeiro e anexe-o no e-mail que abrir.")

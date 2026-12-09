@@ -5,7 +5,8 @@ from datetime import timedelta
 import streamlit as st
 
 from src.auth import exigir_login
-from src.historico_ui import botao_pdf_checklist, renderizar_checklist_folha, renderizar_checklist_somente_leitura
+from src.fotos import contar_fotos_por_checklist
+from src.historico_ui import bloco_fotos_checklist, botao_pdf_checklist, renderizar_checklist_folha, renderizar_checklist_somente_leitura
 from src.ecoresinator import concluir_ecoresinator, listar_pendentes_ecoresinator
 from src.ecoresinator_hist import rotulo_turno
 from src.ecoresinator_hist_ui import renderizar_historico_ecoresinator
@@ -52,6 +53,14 @@ def _pendentes_cache(colaborador_id):
 @st.cache_data(ttl=TTL, show_spinner=False)
 def _periodo_cache(inicio, fim, template_id):
     return listar_checklists_periodo(inicio, fim, template_id=template_id)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def _fotos_cache(ids: tuple):
+    try:
+        return contar_fotos_por_checklist(list(ids))
+    except Exception:
+        return {}
 
 
 @st.cache_data(ttl=TTL, show_spinner="Abrindo…")
@@ -121,14 +130,22 @@ with aba_hist:
         if turma_sel != "Todas":
             linhas = [c for c in linhas if (pessoas.get(c.get("colaborador_id")) or {}).get("turma") == turma_sel]
 
+        n_fotos = _fotos_cache(tuple(c["id"] for c in linhas)) if linhas else {}
+        so_fotos = st.checkbox("📷 Só os que têm fotos", key="hist_so_fotos")
+        if so_fotos:
+            linhas = [c for c in linhas if n_fotos.get(c["id"])]
+
         if not linhas:
             st.info("Nenhum checklist nesse filtro.")
         else:
-            st.caption(f"{len(linhas)} checklist(s) encontrado(s).")
+            st.caption(f"{len(linhas)} checklist(s) encontrado(s). 📷 = tem fotos.")
             escolhido = st.selectbox(
-                "Abrir checklist", options=linhas, format_func=lambda c: _rotulo(c, pessoas), key="hist_escolhido",
+                "Abrir checklist", options=linhas, key="hist_escolhido",
+                format_func=lambda c: _rotulo(c, pessoas) + (f" · 📷{n_fotos[c['id']]}" if n_fotos.get(c["id"]) else ""),
             )
-            renderizar_checklist_folha(_checklist_cache(escolhido["id"]))
+            dados_ck = _checklist_cache(escolhido["id"])
+            renderizar_checklist_folha(dados_ck)
+            bloco_fotos_checklist(dados_ck, "hist")
             botao_pdf_checklist(escolhido["id"], obter_logo_bytes_com_fallback(), obter_checklist_completo, "hist")
 
 # ---------------------------------------------------------------------

@@ -40,6 +40,7 @@ if not usuario.pode_ver_dashboard:
     st.stop()
 
 st.title("📊 Dashboard de Checklists")
+st.caption("📷 Fotos e 📄 PDF de cada checklist: **Histórico** → abra o checklist → “Fotos deste checklist” e “Baixar PDF”.")
 
 # Paleta de status (mesmos papéis em todo o app: Sim=good, Não=critical, N/A=neutro)
 COR_SIM, COR_NAO, COR_NA = "#0ca30c", "#d03b3b", "#8a8a86"
