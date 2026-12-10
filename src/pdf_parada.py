@@ -11,7 +11,7 @@ from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, Simple
 
 from src.paradas import fotos_por_pergunta
 from src.pdf_checklist import COR_FUNDO_RESPOSTA, LARGURA_UTIL
-from src.pdf_utils import texto_seguro
+from src.pdf_utils import grade_fotos, texto_seguro
 from src.turnos import formatar_datahora_local
 
 
@@ -59,42 +59,28 @@ def gerar_pdf_parada(dados: dict, logo_bytes: bytes | None = None) -> bytes:
 
     el += [Paragraph("Perguntas", sub), Spacer(1, 2 * mm)]
     fotos = fotos_por_pergunta(dados.get("fotos", []))
-    linhas, fundos = [["Pergunta", "Resposta"]], []
-    for idx, item in enumerate(dados["itens"], start=1):
+    linhas, fundos, linhas_foto = [["Pergunta", "Resposta"]], [], []
+    for item in dados["itens"]:
+        idx = len(linhas)
         reg = dados["respostas"].get(item["id"]) or {}
         resp = reg.get("resposta") or "-"
         texto = texto_seguro(item["pergunta"])
         if reg.get("observacao"):
             texto += f'<br/><font size=8 color="#555555"><b>Relato:</b> {texto_seguro(reg["observacao"])}</font>'
-        n = len(fotos.get(item["id"], []))
-        if n:
-            texto += f'<br/><font size=8 color="#555555">{n} foto(s) anexada(s)</font>'
         linhas.append([Paragraph(texto, normal), resp])
         if resp in COR_FUNDO_RESPOSTA:
             fundos.append((idx, COR_FUNDO_RESPOSTA[resp]))
+        grade = grade_fotos(fotos.get(item["id"], []), normal, LARGURA_UTIL - 4 * mm)
+        if grade is not None:                       # fotos logo abaixo da pergunta
+            linhas.append([grade, ""])
+            linhas_foto.append(len(linhas) - 1)
     t = Table(linhas, colWidths=[LARGURA_UTIL - 28 * mm, 28 * mm], repeatRows=1)
     estilo = [("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8E8E8")),
               ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("ALIGN", (1, 0), (1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
     estilo += [("BACKGROUND", (1, i), (1, i), cor) for i, cor in fundos]
+    estilo += [("SPAN", (0, r), (1, r)) for r in linhas_foto] + [("ALIGN", (0, r), (1, r), "LEFT") for r in linhas_foto]
     t.setStyle(TableStyle(estilo))
     el.append(t)
-
-    com_foto = [(i, fotos[i["id"]]) for i in dados["itens"] if fotos.get(i["id"])]
-    if com_foto:
-        el += [Spacer(1, 4 * mm), Paragraph("Fotos", sub), Spacer(1, 2 * mm)]
-        for item, lista in com_foto:
-            for f in lista:
-                if not f.get("bytes"):
-                    continue
-                try:
-                    img = RLImage(io.BytesIO(f["bytes"]))
-                    escala = min(80 * mm / img.imageWidth, 60 * mm / img.imageHeight, 1.0)
-                    img.drawWidth, img.drawHeight = img.imageWidth * escala, img.imageHeight * escala
-                except Exception:
-                    continue
-                bloco = Table([[img], [Paragraph(texto_seguro(item["pergunta"])[:120], normal)]], colWidths=[85 * mm])
-                bloco.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-                el += [KeepTogether(bloco), Spacer(1, 3 * mm)]
 
     el += [Paragraph("Comentários", sub), Paragraph(texto_seguro(p.get("comentario")) or "—", normal)]
     doc.build(el)

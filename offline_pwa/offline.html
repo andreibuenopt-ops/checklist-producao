@@ -59,7 +59,7 @@
 import * as DB from './offline-db.js';
 
 const $app = document.getElementById('app');
-const MARGEM_MS = 60 * 60 * 1000, MAX_FOTOS = 3;
+const MARGEM_MS = 60 * 60 * 1000, MAX_FOTOS = 10;
 const ICONE = { critica: '🔴', alta: '🟠', media: '⚪' };
 let pacote = null, janelaI = 0, ckAtual = null, rec = null, rondasMap = {}, fotosCache = [], urls = [], timerSalvar = null;
 

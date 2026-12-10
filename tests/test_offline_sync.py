@@ -90,7 +90,7 @@ def test_foto_repetida_nao_duplica(off):
 
 
 def test_foto_respeita_limite_e_valida_entrada(off):
-    off.estado.fotos_banco = [{"item_id": "i1", "horario_id": "h1", "caminho": f"x{n}"} for n in range(3)]
+    off.estado.fotos_banco = [{"item_id": "i1", "horario_id": "h1", "caminho": f"x{n}"} for n in range(10)]
     assert "limite" in off.gravar_foto(_foto(), USUARIO)["msg"] and not off.estado.fotos_enviadas
     assert off.gravar_foto(_foto(id="../../x"), USUARIO)["estado"] == "bloqueado"
     assert off.gravar_foto(_foto(b64="!!!"), USUARIO)["estado"] == "bloqueado"

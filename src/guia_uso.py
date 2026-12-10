@@ -43,7 +43,7 @@ SECOES = [
       "Algumas perguntas têm **sub-perguntas**: elas só aparecem quando a pergunta principal for **Sim** "
       "(ex.: “Houve parada programada?”).",
       "Perguntas de texto livre pedem uma descrição escrita.",
-      "**Fotos:** toque em **📷 Tirar foto** (abre a câmera direto; a foto volta sozinha, sem passar pela galeria) ou **🖼️ Galeria**. Até 3 por pergunta. "
+      "**Fotos:** toque em **📷 Tirar foto** (abre a câmera direto; a foto volta sozinha, sem passar pela galeria) ou **🖼️ Galeria**. Até 10 por pergunta. "
       "Em perguntas com **foto obrigatória** o checklist não fecha sem ela. "
       "Use “📝 Explicar a foto” (opcional) para dizer o que aparece nela.",
       "Toque em **💾 Atualizar respostas** para gravar. Dá para voltar depois e completar o que faltou, "
@@ -81,7 +81,7 @@ SECOES = [
      "Quando a linha parar, registre.",
      ["No checklist, responda **Sim** em “Houve parada?” ou abra **🛑 Parada de Linha** no menu.",
       "Escolha o **tipo**: programada, saída de finos ou corretiva.",
-      "Preencha o checklist específico daquele tipo, com **foto por pergunta**.",
+      "Preencha o checklist específico daquele tipo, com **fotos por pergunta (até 10)**.",
       "Toque em **✅ Concluir checklist de parada**. Pode haver várias paradas no mesmo turno — cada uma abre um checklist novo."]),
 
     ("8. Área externa sem internet (Modo offline)",

@@ -496,3 +496,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 ## Fotos e PDF no Histórico
 - Lista do Histórico marca 📷N nos checklists com fotos e tem filtro "Só os que têm fotos".
 - Checklist aberto: expander "📷 Fotos deste checklist" (grandes sob demanda, com pergunta/ronda/legenda) + ZIP lazy; "📄 Baixar PDF (com fotos)" gera na hora (um clique); "✉️ Abrir e-mail" é só `mailto:` (não anexa).
+
+## PDF com fotos junto da pergunta
+- `pdf_checklist.py` e `pdf_parada.py`: as fotos de cada pergunta saem logo abaixo dela (grade de 2 por linha, moldura cinza, explicação embaixo), via `pdf_utils.grade_fotos`. Não existe mais bloco "Fotos anexadas" no fim. (Ecoresinator: as fotos são da rotina inteira, então ficam numa seção própria.)
+- Limite de fotos por pergunta/ronda: `MAX_FOTOS_POR_ITEM = 10` (src/fotos.py) e `MAX_FOTOS` em offline_pwa/offline.html — mudar nos dois.

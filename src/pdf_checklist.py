@@ -21,7 +21,8 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from src.pdf_utils import texto_seguro
+from src.fotos import agrupar_por_item
+from src.pdf_utils import grade_fotos, texto_seguro
 
 LARGURA_UTIL = 170 * mm
 
@@ -103,6 +104,7 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
     elementos.append(tabela_cabecalho)
     elementos.append(Spacer(1, 5 * mm))
 
+    fotos_por_item = agrupar_por_item(dados.get("fotos") or [])
     for horario in horarios:
         titulo_ronda = f"Ronda das {horario['horario'][:5]}"
         justificativa_ronda = texto_seguro(justificativas_atraso.get(horario["id"], ""))
@@ -118,8 +120,16 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
         elementos.append(Spacer(1, 2 * mm))
 
         linhas = [["Item", "Resposta"]]
+
+        def _foto_abaixo(item, horario):
+            grade = grade_fotos(fotos_por_item.get((item["id"], horario["id"]), []), normal, LARGURA_UTIL - 4 * mm)
+            if grade is not None:
+                linhas.append([grade, ""])
+                linhas_foto.append(len(linhas) - 1)
         cores_fundo = []  # (linha, cor) — linha 0 é o cabeçalho, respostas começam em 1
-        for idx, (item, eh_filho) in enumerate(itens_da_ronda(itens, respostas, horario["id"]), start=1):
+        linhas_foto = []  # linhas só com a grade de fotos (ocupam as 2 colunas), logo abaixo da pergunta
+        for item, eh_filho in itens_da_ronda(itens, respostas, horario["id"]):
+            idx = len(linhas)
             registro = respostas.get((item["id"], horario["id"])) or {}
             resposta = registro.get("resposta") or "-"
             observacao = texto_seguro(registro.get("observacao") or "")
@@ -128,6 +138,7 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
             if item.get("tipo_resposta") == "texto_livre":
                 resposta_exibida = observacao or "-"
                 linhas.append([Paragraph(texto_item, normal), Paragraph(resposta_exibida, normal)])
+                _foto_abaixo(item, horario)
                 continue
 
             if resposta == "Não" and observacao:
@@ -142,6 +153,7 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
             ])
             if resposta in COR_FUNDO_RESPOSTA:
                 cores_fundo.append((idx, COR_FUNDO_RESPOSTA[resposta]))
+            _foto_abaixo(item, horario)
 
         tabela = Table(linhas, colWidths=[LARGURA_UTIL - 30 * mm, 30 * mm], repeatRows=1)
         estilo_tabela = [
@@ -155,37 +167,12 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
         ]
         for linha_idx, cor in cores_fundo:
             estilo_tabela.append(("BACKGROUND", (1, linha_idx), (1, linha_idx), cor))
+        for r in linhas_foto:
+            estilo_tabela += [("SPAN", (0, r), (1, r)), ("ALIGN", (0, r), (1, r), "LEFT"),
+                              ("LINEABOVE", (0, r), (1, r), 0, colors.white)]
         tabela.setStyle(TableStyle(estilo_tabela))
         elementos.append(tabela)
         elementos.append(Spacer(1, 5 * mm))
-
-    # Fotos anexadas (qualquer item/ronda) — vêm com os bytes já baixados.
-    fotos = dados.get("fotos") or []
-    if fotos:
-        elementos.append(Spacer(1, 4 * mm))
-        elementos.append(Paragraph("Fotos anexadas", subtitulo_style))
-        elementos.append(Spacer(1, 2 * mm))
-        perguntas = {i["id"]: i["pergunta"] for i in itens}
-        rondas = {h["id"]: h["horario"][:5] for h in horarios}
-        for f in fotos:
-            if not f.get("bytes"):
-                continue
-            legenda = (
-                f"Ronda {rondas.get(f['horario_id'], '-')} — "
-                f"{texto_seguro(perguntas.get(f['item_id'], ''))[:110]}"
-            )
-            if f.get("legenda"):
-                legenda += f"<br/><i>{texto_seguro(f['legenda'])[:300]}</i>"
-            try:
-                img = RLImage(io.BytesIO(f["bytes"]))
-                escala = min(80 * mm / img.imageWidth, 60 * mm / img.imageHeight, 1.0)
-                img.drawWidth, img.drawHeight = img.imageWidth * escala, img.imageHeight * escala
-            except Exception:
-                continue
-            bloco = Table([[img], [Paragraph(legenda, normal)]], colWidths=[85 * mm])
-            bloco.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-            elementos.append(KeepTogether(bloco))
-            elementos.append(Spacer(1, 3 * mm))
 
     elementos.append(Paragraph("Comentários", subtitulo_style))
     comentario_limpo = texto_seguro(checklist.get("comentario")) or "—"

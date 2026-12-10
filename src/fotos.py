@@ -8,7 +8,7 @@ PESO (plano free do Supabase: 1 GB de arquivos, 5 GB de tráfego/mês):
   ~60 KB (foto de celular tem 3-8 MB);
 - junto vai uma MINIATURA de 240 px (~8 KB), usada nas telas — o arquivo
   grande só é baixado pro PDF. Isso corta o tráfego em ~10x;
-- no máximo 3 fotos por item/ronda;
+- no máximo 10 fotos por item/ronda;
 - dá pra apagar fotos antigas em Administração → Armazenamento.
 Resultado: ~110 KB x 3 fotos x algumas dezenas por dia ainda cabe em meses.
 """
@@ -32,7 +32,7 @@ QUALIDADES = (58, 50, 42, 34)
 MAX_LADO_MINIATURA = 200
 QUALIDADE_MINIATURA = 50
 MAX_LEGENDA = 300
-MAX_FOTOS_POR_ITEM = 3      # por item, por ronda (somando as já salvas)
+MAX_FOTOS_POR_ITEM = 10     # por item, por ronda (somando as já salvas)
 
 
 def _abrir(conteudo: bytes) -> Image.Image:
