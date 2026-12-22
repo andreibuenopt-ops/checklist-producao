@@ -1,15 +1,14 @@
 -- Perguntas de RUC no checklist do REFINADOR (MDF 2), em 2 sub-temas. Rodar DEPOIS de migration_subtema.sql.
 -- Seguro rodar 2 vezes: não repete pergunta que já existe.
--- Se existir mais de um checklist "Refinador", descubra o id do MDF 2 com:
---   select id, titulo, area, codigo from checklist_templates where titulo ilike '%refinador%' and ativo;
--- e cole o id abaixo (entre as aspas) no lugar de COLE-O-ID-AQUI.
+-- Já configurado com o id do "Checklist de inspeções - Refinador" (área Refinador (Desfibrador), MDF 2).
+-- Só copiar tudo e rodar no SQL Editor do Supabase.
 do $$
 declare
-    tid  uuid := 'COLE-O-ID-AQUI';
+    tid  uuid := 'c8e53979-d7f8-4351-bdf8-1a4d6a8f835e';   -- Checklist de inspeções - Refinador (FR-CD-M2)
     prox int;
 begin
     if not exists (select 1 from checklist_templates where id = tid) then
-        raise exception 'Id de checklist não encontrado. Cole o id do Refinador MDF 2 em tid.';
+        raise exception 'Id de checklist não encontrado. Confira o id em tid.';
     end if;
     select coalesce(max(ordem), 0) into prox from checklist_template_itens where template_id = tid;
 

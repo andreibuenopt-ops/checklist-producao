@@ -503,4 +503,4 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 
 ## Sub-tema nas perguntas
 - Coluna `checklist_template_itens.subtema` (rodar `sql/migration_subtema.sql`). Perguntas consecutivas com o mesmo sub-tema ganham um título "🔹 ..." no preenchimento, histórico, PDF e offline. Administração → Adicionar perguntas tem o campo "Sub-tema (opcional)".
-- `sql/seed_refinador_ruc.sql`: insere as 8 perguntas de RUC no checklist do Refinador (idempotente; exige colar o id do checklist do Refinador MDF 2 (a consulta para achar o id está no topo do arquivo)).
+- `sql/seed_refinador_ruc.sql`: insere as 8 perguntas de RUC no checklist do Refinador (idempotente; usa o id fixo do "Checklist de inspeções - Refinador" (MDF 2).
