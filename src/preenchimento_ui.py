@@ -214,7 +214,7 @@ def renderizar_preenchimento(usuario, template: dict):
                 key=chave, label_visibility="collapsed",
             )
             if item["id"] in ids_pais and valor_atual != "Sim":
-                st.caption("Marque **Sim** e aperte \"Atualizar respostas\" para abrir as perguntas desta parada.")
+                st.caption("Marque **Sim** e aperte \"Atualizar respostas\" para abrir as perguntas abaixo.")
             if valor_atual == "Não":
                 with st.expander("💬 Justificar esse item (opcional)", expanded=bool(registro_atual.get("observacao"))):
                     st.text_area(
@@ -249,11 +249,13 @@ def renderizar_preenchimento(usuario, template: dict):
             caixa = None                    # expander do sub-tema atual (None = pergunta solta)
             # progresso por sub-tema nesta ronda (só perguntas de topo, usando o que já foi salvo)
             prog: dict = {}
-            for it in separar_itens(itens)[0]:
-                sub = (it.get("subtema") or "").strip()
-                if sub:
-                    tot, ok = prog.get(sub, (0, 0))
-                    prog[sub] = (tot + 1, ok + ((it["id"], horario["id"]) in respostas_salvas))
+            _sub_topo = ""
+            for it, _f in itens_da_ronda(itens, respostas_salvas, horario["id"]):
+                if not _f:
+                    _sub_topo = (it.get("subtema") or "").strip()
+                if _sub_topo:                  # filha herda o sub-tema da pergunta que a abriu
+                    tot, ok = prog.get(_sub_topo, (0, 0))
+                    prog[_sub_topo] = (tot + 1, ok + ((it["id"], horario["id"]) in respostas_salvas))
             for item, eh_filho in itens_da_ronda(itens, respostas_salvas, horario["id"]):
                 cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
                 if cab:
@@ -269,7 +271,8 @@ def renderizar_preenchimento(usuario, template: dict):
                     if eh_filho:
                         if quadro_filhos is None:
                             quadro_filhos = st.container(border=True)
-                            quadro_filhos.caption("↳ Perguntas desta parada — a foto do local é obrigatória")
+                            quadro_filhos.caption("↳ Perguntas abertas por essa resposta"
+                                                  + (" — foto obrigatória onde indicado" if item.get("exige_foto") else ""))
                         with quadro_filhos:
                             _desenhar_item(item, horario)
                     else:

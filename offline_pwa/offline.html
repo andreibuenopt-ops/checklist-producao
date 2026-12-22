@@ -193,10 +193,10 @@ function desenhar() {
       sec.append(blocoItem(item, r));
       const resp = rec.respostas[`${item.id}|${r.id}`]?.r;
       if (filhos[item.id] && resp === 'Sim') {
-        const q = h('div', { class: 'filhas' }, h('div', { class: 'mini' }, '↳ Perguntas desta parada — a foto do local é obrigatória'));
+        const q = h('div', { class: 'filhas' }, h('div', { class: 'mini' }, '↳ Perguntas abertas por essa resposta' + (item.foto ? ' — foto obrigatória onde indicado' : '')));
         filhos[item.id].forEach(f => q.append(blocoItem(f, r)));
         sec.append(q);
-      } else if (filhos[item.id]) sec.append(h('div', { class: 'mini' }, 'Marque Sim para abrir as perguntas desta parada.'));
+      } else if (filhos[item.id]) sec.append(h('div', { class: 'mini' }, 'Marque Sim para abrir as perguntas abaixo.'));
     }
     if (vigente && vigente.id === r.id && agora > Date.parse(r.p) + MARGEM_MS) {
       sec.append(h('div', { class: 'aviso' }, `⏰ Essa ronda passou de 1h do horário programado (${r.h}).`,

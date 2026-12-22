@@ -212,13 +212,13 @@ def test_subperguntas_da_parada_so_abrem_com_sim(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=20)
     at.run()
     assert len(at.segmented_control) == 3                      # 2 perguntas + o pai (filha escondida)
-    assert any("abrir as perguntas desta parada" in c.value for c in at.caption)
+    assert any("abrir as perguntas abaixo" in c.value for c in at.caption)
 
     _marcar(at, p0="Sim", p1="Sim", p2="Sim")
     _atualizar(at)                                             # salva e redesenha
     assert not at.exception
     assert len(at.segmented_control) == 4                      # a filha apareceu
-    assert any("foto do local é obrigatória" in c.value for c in at.caption)
+    assert any("Perguntas abertas por essa resposta" in c.value for c in at.caption)
 
 
 def test_filha_exige_foto_pra_concluir(monkeypatch):
@@ -282,3 +282,21 @@ def test_subtema_vira_caixa_com_progresso_e_grava_respostas_de_dentro(monkeypatc
     at.run()
     chamadas = at.session_state["_chamadas_salvar_debug"]
     assert len(chamadas) == 1 and len(chamadas[0]) == 3                    # respostas dentro da caixa também foram salvas
+
+
+def test_progresso_do_subtema_conta_as_filhas_abertas(monkeypatch):
+    """Porta 'Há RUC?' com sub-tema: filhas só abrem com Sim e entram na conta N/M da caixa."""
+    monkeypatch.setenv("TESTE_STATUS", "em_andamento")
+    monkeypatch.setenv("TESTE_RUC", "1")
+    at = AppTest.from_file(APP, default_timeout=20)
+    at.run()
+    caixa = [e for e in at.expander if "Produção de RUC" in e.label][0]
+    assert "0/1 respondidas" in caixa.label                    # só a porta; filhas escondidas
+    n0 = len(at.segmented_control)
+
+    [sc for sc in at.segmented_control if "_ruc_" in sc.key][0].set_value("Sim")
+    [b for b in at.button if "Atualizar" in b.label][0].click()
+    at.run()
+    caixa = [e for e in at.expander if "Produção de RUC" in e.label][0]
+    assert "1/3 respondidas" in caixa.label and caixa.proto.expanded   # porta respondida + 2 filhas abertas e pendentes
+    assert len(at.segmented_control) == n0 + 2

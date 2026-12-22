@@ -44,6 +44,7 @@ def _fake_buscar_checklist(checklist_id):
 
 
 _GATE = os.environ.get("TESTE_GATE", "0") == "1"
+_PERSISTE = _GATE or os.environ.get("TESTE_RUC") == "1"      # o fake guarda o que foi salvo
 # PNG 1x1 válido pra st.image nas miniaturas
 _PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
         b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7\x9a\xa0\xa0\x00\x00\x00\x00IEND\xaeB`\x82")
@@ -57,6 +58,12 @@ def _fake_listar_itens(template_id):
     if os.environ.get("TESTE_SUBTEMA") == "1":
         itens[1]["subtema"] = "Produção de RUC"
         itens.append({"id": "item-3", "pergunta": "Pergunta 3?", "criticidade": "media", "subtema": "Produção de RUC"})
+    if os.environ.get("TESTE_RUC") == "1":
+        itens += [
+            {"id": "ruc", "pergunta": "Há produção de RUC neste turno?", "criticidade": "media", "tipo_resposta": "sim_nao", "subtema": "Produção de RUC"},
+            {"id": "ruc-a", "pergunta": "Coletor aberto?", "criticidade": "alta", "tipo_resposta": "sim_nao", "pai_item_id": "ruc", "subtema": "Produção de RUC"},
+            {"id": "ruc-b", "pergunta": "Ureia pronta?", "criticidade": "alta", "tipo_resposta": "sim_nao", "pai_item_id": "ruc", "subtema": "Produção de RUC"},
+        ]
     if _GATE:
         itens += [
             {"id": "gate", "pergunta": "Houve parada programada no turno?", "criticidade": "alta", "tipo_resposta": "sim_nao"},
@@ -75,7 +82,7 @@ def _db_respostas():
 
 
 def _fake_listar_respostas(checklist_id):
-    return dict(_db_respostas()) if _GATE else {}
+    return dict(_db_respostas()) if _PERSISTE else {}
 
 
 def _fake_listar_fotos(checklist_id):
@@ -89,7 +96,7 @@ def _fake_remover_respostas(checklist_id, horario_id, item_ids):
 
 def _fake_salvar_respostas_em_lote(respostas):
     CHAMADAS_SALVAR.append(list(respostas))
-    if _GATE:
+    if _PERSISTE:
         for r in respostas:
             _db_respostas()[(r["item_id"], r["horario_id"])] = {"resposta": r["resposta"], "observacao": r["observacao"]}
     return len(respostas)

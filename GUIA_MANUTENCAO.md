@@ -504,3 +504,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 ## Sub-tema nas perguntas
 - Coluna `checklist_template_itens.subtema` (rodar `sql/migration_subtema.sql`). Perguntas consecutivas com o mesmo sub-tema ganham um título "🔹 ..." (histórico, PDF e offline) e, no preenchimento, uma CAIXA com progresso "N/M respondidas": aberta enquanto falta responder, fechada com ✅ quando completa. Administração → Adicionar perguntas tem o campo "Sub-tema (opcional)".
 - `sql/seed_refinador_ruc.sql`: insere as 8 perguntas de RUC no checklist do Refinador (idempotente; usa o id fixo do "Checklist de inspeções - Refinador" (MDF 2).
+
+## RUC condicional (Refinador)
+- `sql/ruc_condicional.sql`: cria as portas "Houve saída de produção de RUC neste turno?" e "Há produção de RUC neste turno?" e liga as 8 perguntas como sub-perguntas. Elas só aparecem quando a porta é respondida **Sim** (e já contam como obrigatórias nesse caso). Rodar depois de `seed_refinador_ruc.sql`.
+- A caixa do sub-tema conta as perguntas VISÍVEIS (porta + filhas abertas).
