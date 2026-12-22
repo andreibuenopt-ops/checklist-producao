@@ -1,16 +1,16 @@
 -- Perguntas de RUC no checklist do REFINADOR (MDF 2), em 2 sub-temas. Rodar DEPOIS de migration_subtema.sql.
--- Seguro rodar 2 vezes: não repete pergunta que já existe. Se achar 0 ou mais de 1 checklist "Refinador", para e avisa.
+-- Seguro rodar 2 vezes: não repete pergunta que já existe.
+-- Se existir mais de um checklist "Refinador", descubra o id do MDF 2 com:
+--   select id, titulo, area, codigo from checklist_templates where titulo ilike '%refinador%' and ativo;
+-- e cole o id abaixo (entre as aspas) no lugar de COLE-O-ID-AQUI.
 do $$
 declare
-    tid uuid;
-    n   int;
+    tid  uuid := 'COLE-O-ID-AQUI';
     prox int;
 begin
-    select count(*) into n from checklist_templates where titulo ilike '%refinador%' and ativo;
-    if n <> 1 then
-        raise exception 'Esperava 1 checklist ativo com "Refinador" no título, achei %. Confira o nome em Administração.', n;
+    if not exists (select 1 from checklist_templates where id = tid) then
+        raise exception 'Id de checklist não encontrado. Cole o id do Refinador MDF 2 em tid.';
     end if;
-    select id into tid from checklist_templates where titulo ilike '%refinador%' and ativo;
     select coalesce(max(ordem), 0) into prox from checklist_template_itens where template_id = tid;
 
     insert into checklist_template_itens (template_id, ordem, pergunta, criticidade, tipo_resposta, exige_foto, subtema)
