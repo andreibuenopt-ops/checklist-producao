@@ -22,6 +22,15 @@ def separar_itens(itens: list) -> tuple[list, dict]:
     return topo, filhos
 
 
+def cabecalho_subtema(anterior: str, item: dict, eh_filho: bool = False) -> tuple[str | None, str]:
+    """Sub-tema (seção) das perguntas: (texto do cabeçalho a mostrar ou None, novo 'anterior').
+    O cabeçalho aparece quando uma pergunta de topo muda de sub-tema; filhas não mudam nada."""
+    if eh_filho:
+        return None, anterior
+    atual = (item.get("subtema") or "").strip()
+    return (atual if atual and atual != anterior else None), atual
+
+
 def itens_da_ronda(itens: list, respostas: dict, horario_id: str, resposta_de=None) -> list:
     """[(item, eh_filho)] na ordem de exibição: cada pergunta de topo e,
     logo depois do pai respondido 'Sim', as filhas dele.

@@ -186,7 +186,10 @@ function desenhar() {
 
   for (const r of rondas) {
     const sec = h('section', { class: 'ronda' }, h('h3', {}, `🕒 Ronda das ${r.h}`));
+    let subAtual = '';
     for (const item of topo) {
+      if (item.sub && item.sub !== subAtual) sec.append(h('h4', { style: 'margin:14px 0 4px' }, `🔹 ${item.sub}`));
+      subAtual = item.sub || '';
       sec.append(blocoItem(item, r));
       const resp = rec.respostas[`${item.id}|${r.id}`]?.r;
       if (filhos[item.id] && resp === 'Sim') {

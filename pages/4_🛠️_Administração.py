@@ -618,6 +618,8 @@ with tab_checklists:
                         selos += " 📝 texto livre"
                     if item.get("exige_foto"):
                         selos += " 📷 foto obrigatória"
+                    if item.get("subtema") and not filho:
+                        selos += f" 🔹 {item['subtema']}"
                     c1.write(f"{'↳ ' if filho else ''}**[{item['criticidade']}]** {item['pergunta']}{selos}")
                     if c2.button("Editar", key=f"edit_i_{item['id']}"):
                         st.session_state[chave_edit_i] = True
@@ -713,6 +715,10 @@ with tab_checklists:
                     "(checklists já assinados não mudam)."
                 )
                 novas_txt = st.text_area("Novas perguntas", height=140, key=f"novas_{t['id']}")
+                subtema_novo = st.text_input(
+                    "Sub-tema (opcional)", key=f"subtema_novas_{t['id']}", max_chars=80,
+                    placeholder="Ex.: Produção de RUC — vira um título que agrupa essas perguntas",
+                )
                 fa, fb, fc = st.columns(3)
                 crit_nova = fa.selectbox("Criticidade", ["media", "alta", "critica"], key=f"crit_novas_{t['id']}")
                 tipo_novo = fb.selectbox(
@@ -726,7 +732,11 @@ with tab_checklists:
                 if not lista_nova:
                     st.error("Escreva pelo menos uma pergunta.")
                 else:
-                    adicionar_itens(t["id"], lista_nova, crit_nova, tipo_novo, exige_foto=foto_nova)
+                    try:
+                        adicionar_itens(t["id"], lista_nova, crit_nova, tipo_novo, exige_foto=foto_nova, subtema=subtema_novo)
+                    except Exception:
+                        st.error("Não consegui salvar. Se usou Sub-tema, rode antes `sql/migration_subtema.sql` no Supabase.")
+                        st.stop()
                     st.success(f"{len(lista_nova)} pergunta(s) adicionada(s).")
                     st.rerun()
 

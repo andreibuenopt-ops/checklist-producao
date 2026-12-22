@@ -9,7 +9,7 @@ import html
 import streamlit as st
 
 from src.fotos import agrupar_por_item, baixar_foto, baixar_miniatura, zip_fotos
-from src.itens import itens_da_ronda
+from src.itens import cabecalho_subtema, itens_da_ronda
 from src.pdf_checklist import gerar_pdf_checklist
 from src.turnos import LETRA_TURNO, formatar_datahora_local
 
@@ -91,7 +91,11 @@ def renderizar_checklist_somente_leitura(dados: dict, resumido: bool = False):
         st.markdown(f"**🕒 Ronda das {horario['horario'][:5]}**")
         if just:
             st.caption(f"⏰ Justificativa do atraso: {just}")
+        sub_atual = ""
         for item, resp, obs, fotos, eh_filho in linhas:
+            cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
+            if cab:
+                st.markdown(f"##### 🔹 {cab}")
             icone = ICONE_RESPOSTA.get(resp, "⬜")
             recuo = "↳ " if eh_filho else ""
             if resp == "Texto":
@@ -182,7 +186,11 @@ def renderizar_checklist_folha(dados: dict):
         if just:
             partes.append(f'<div class="meta">⏰ Justificativa do atraso: {esc(str(just))}</div>')
         partes.append("<table><tr><th>Item</th><th>Resposta</th></tr>")
+        sub_atual = ""
         for item, reg, eh_filho in linhas:
+            cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
+            if cab:
+                partes.append(f'<tr><td colspan="2" style="background:#eef3f8"><b>🔹 {esc(cab)}</b></td></tr>')
             resp, obs = reg.get("resposta"), reg.get("observacao") or ""
             fotos = fotos_por_item.get((item["id"], horario["id"]), [])
             classe = {"Sim": "sim", "Não": "nao", "N/A": "na"}.get(resp, "")

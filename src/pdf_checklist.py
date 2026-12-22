@@ -4,7 +4,7 @@ do sistema (src/pdf_5_porques.py).
 """
 import io
 
-from src.itens import itens_da_ronda
+from src.itens import cabecalho_subtema, itens_da_ronda
 from src.turnos import formatar_datahora_local
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -128,7 +128,13 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
                 linhas_foto.append(len(linhas) - 1)
         cores_fundo = []  # (linha, cor) — linha 0 é o cabeçalho, respostas começam em 1
         linhas_foto = []  # linhas só com a grade de fotos (ocupam as 2 colunas), logo abaixo da pergunta
+        sub_atual = ""
+        linhas_subtema = []
         for item, eh_filho in itens_da_ronda(itens, respostas, horario["id"]):
+            cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
+            if cab:
+                linhas.append([Paragraph(f"<b>{texto_seguro(cab)}</b>", normal), ""])
+                linhas_subtema.append(len(linhas) - 1)
             idx = len(linhas)
             registro = respostas.get((item["id"], horario["id"])) or {}
             resposta = registro.get("resposta") or "-"
@@ -167,6 +173,8 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
         ]
         for linha_idx, cor in cores_fundo:
             estilo_tabela.append(("BACKGROUND", (1, linha_idx), (1, linha_idx), cor))
+        for r in linhas_subtema:
+            estilo_tabela += [("SPAN", (0, r), (1, r)), ("BACKGROUND", (0, r), (1, r), colors.HexColor("#DCE6F1"))]
         for r in linhas_foto:
             estilo_tabela += [("SPAN", (0, r), (1, r)), ("ALIGN", (0, r), (1, r), "LEFT"),
                               ("LINEABOVE", (0, r), (1, r), 0, colors.white)]

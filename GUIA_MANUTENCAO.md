@@ -500,3 +500,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 ## PDF com fotos junto da pergunta
 - `pdf_checklist.py` e `pdf_parada.py`: as fotos de cada pergunta saem logo abaixo dela (grade de 2 por linha, moldura cinza, explicação embaixo), via `pdf_utils.grade_fotos`. Não existe mais bloco "Fotos anexadas" no fim. (Ecoresinator: as fotos são da rotina inteira, então ficam numa seção própria.)
 - Limite de fotos por pergunta/ronda: `MAX_FOTOS_POR_ITEM = 10` (src/fotos.py) e `MAX_FOTOS` em offline_pwa/offline.html — mudar nos dois.
+
+## Sub-tema nas perguntas
+- Coluna `checklist_template_itens.subtema` (rodar `sql/migration_subtema.sql`). Perguntas consecutivas com o mesmo sub-tema ganham um título "🔹 ..." no preenchimento, histórico, PDF e offline. Administração → Adicionar perguntas tem o campo "Sub-tema (opcional)".
+- `sql/seed_refinador_ruc.sql`: insere as 8 perguntas de RUC no checklist do Refinador (idempotente; para se não achar exatamente 1 checklist ativo com "Refinador" no título).

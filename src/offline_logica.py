@@ -72,7 +72,7 @@ def montar_pacote(usuario: dict, templates: list, itens_por_template: dict, hora
             "itens": [{
                 "id": i["id"], "pergunta": i["pergunta"], "crit": i.get("criticidade", "media"),
                 "tipo": "texto_livre" if i.get("tipo_resposta") == "texto_livre" else "sim_nao",
-                "foto": bool(i.get("exige_foto")), "pai": i.get("pai_item_id"),
+                "foto": bool(i.get("exige_foto")), "pai": i.get("pai_item_id"), "sub": (i.get("subtema") or "").strip(),
             } for i in itens],
             "rondas": rondas,
         })

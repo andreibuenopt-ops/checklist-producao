@@ -209,8 +209,8 @@ def listar_itens(template_id: str, incluir_inativos: bool = False):
 
 
 def adicionar_itens(template_id: str, perguntas: list[str], criticidade: str = "media", tipo_resposta: str = "sim_nao",
-                    pai_item_id: str | None = None, exige_foto: bool = False):
-    """`pai_item_id` cria SUB-perguntas (aparecem só quando o pai é
+                    pai_item_id: str | None = None, exige_foto: bool = False, subtema: str = ""):
+    """`subtema` agrupa perguntas sob um título (precisa de sql/migration_subtema.sql). `pai_item_id` cria SUB-perguntas (aparecem só quando o pai é
     respondido "Sim"); `exige_foto` = não conclui sem foto da resposta."""
     itens_atuais = listar_itens(template_id, incluir_inativos=True)
     proxima_ordem = max((i["ordem"] for i in itens_atuais), default=0)
@@ -219,6 +219,7 @@ def adicionar_itens(template_id: str, perguntas: list[str], criticidade: str = "
             "template_id": template_id, "ordem": proxima_ordem + i, "pergunta": p,
             "criticidade": criticidade, "tipo_resposta": tipo_resposta,
             "pai_item_id": pai_item_id, "exige_foto": exige_foto,
+            **({"subtema": subtema.strip()} if subtema and subtema.strip() else {}),
         }
         for i, p in enumerate((p.strip() for p in perguntas if p.strip()), start=1)
     ]

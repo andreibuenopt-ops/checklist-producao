@@ -76,3 +76,13 @@ def test_contar_fotos_por_checklist(monkeypatch):
         def execute(s): return SimpleNamespace(data=[{"checklist_id": "a"}, {"checklist_id": "a"}, {"checklist_id": "b"}])
     monkeypatch.setattr(f, "supabase", SimpleNamespace(table=lambda t: Q()))
     assert f.contar_fotos_por_checklist(["a", "b", "c"]) == {"a": 2, "b": 1}
+
+
+def test_cabecalho_subtema_so_quando_muda():
+    from src.itens import cabecalho_subtema
+    a, b, c = {"subtema": "Saída de RUC"}, {"subtema": "Saída de RUC"}, {"subtema": "Produção de RUC"}
+    cab, ant = cabecalho_subtema("", a); assert cab == "Saída de RUC"
+    cab, ant = cabecalho_subtema(ant, b); assert cab is None
+    cab, ant = cabecalho_subtema(ant, {"subtema": ""}, eh_filho=True); assert cab is None and ant == "Saída de RUC"
+    cab, ant = cabecalho_subtema(ant, c); assert cab == "Produção de RUC"
+    cab, ant = cabecalho_subtema(ant, {}); assert cab is None and ant == ""

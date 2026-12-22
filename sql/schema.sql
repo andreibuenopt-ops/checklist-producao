@@ -1033,3 +1033,6 @@ create index if not exists idx_itens_ativo on checklist_template_itens (template
 
 -- Legenda opcional da foto
 alter table checklist_fotos add column if not exists legenda text not null default '';
+
+-- Sub-tema das perguntas
+alter table checklist_template_itens add column if not exists subtema text;

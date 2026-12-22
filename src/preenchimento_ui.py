@@ -31,7 +31,7 @@ from src.foto_ui import captar_fotos, ler_fotos
 from src.fotos import (
     MAX_FOTOS_POR_ITEM, agrupar_por_item, baixar_miniatura, enviar_foto, listar_fotos, remover_fotos_de_itens,
 )
-from src.itens import faltando_fotos, faltando_respostas, ids_filhos_inativos, itens_da_ronda, separar_itens
+from src.itens import cabecalho_subtema, faltando_fotos, faltando_respostas, ids_filhos_inativos, itens_da_ronda, separar_itens
 from src.historico_ui import botao_pdf_checklist, renderizar_checklist_folha, renderizar_checklist_somente_leitura
 from src.models import (
     buscar_checklist,
@@ -243,7 +243,11 @@ def renderizar_preenchimento(usuario, template: dict):
             st.subheader(titulo_ronda)
 
             quadro_filhos = None
+            sub_atual = ""
             for item, eh_filho in itens_da_ronda(itens, respostas_salvas, horario["id"]):
+                cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
+                if cab:
+                    st.markdown(f"#### 🔹 {cab}")
                 if eh_filho:
                     if quadro_filhos is None:
                         quadro_filhos = st.container(border=True)

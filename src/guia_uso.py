@@ -113,7 +113,7 @@ SECOES = [
     ("11. Administração (administrador / master)",
      "Configuração do sistema.",
      ["**Usuários:** aprovar contas novas, definir papel (produção, supervisor, coordenação, administrador, master) e turma.",
-      "**Checklists:** criar áreas, definir horários por turno e as perguntas (criticidade, tipo de resposta, foto obrigatória, sub-perguntas).",
+      "**Checklists:** criar áreas, definir horários por turno e as perguntas (criticidade, tipo de resposta, foto obrigatória, sub-perguntas e **sub-tema**, que agrupa perguntas sob um título).",
       "**Remover pergunta:** um clique. Se ela já tem histórico, é só desativada (some dos novos checklists, o passado fica intacto) "
       "e pode ser restaurada em “🗃️ Perguntas removidas”.",
       "**Equipes:** cadastro de equipes e membros com datas.",
