@@ -54,6 +54,9 @@ def _fake_listar_itens(template_id):
         {"id": "item-1", "pergunta": "Pergunta 1?", "criticidade": "critica"},
         {"id": "item-2", "pergunta": "Pergunta 2?", "criticidade": "media"},
     ]
+    if os.environ.get("TESTE_SUBTEMA") == "1":
+        itens[1]["subtema"] = "Produção de RUC"
+        itens.append({"id": "item-3", "pergunta": "Pergunta 3?", "criticidade": "media", "subtema": "Produção de RUC"})
     if _GATE:
         itens += [
             {"id": "gate", "pergunta": "Houve parada programada no turno?", "criticidade": "alta", "tipo_resposta": "sim_nao"},

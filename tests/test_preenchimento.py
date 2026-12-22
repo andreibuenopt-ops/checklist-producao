@@ -264,3 +264,21 @@ def test_pai_que_volta_pra_nao_apaga_as_respostas_das_filhas(monkeypatch):
     assert not at.exception
     assert ("filho", "horario-1") not in at.session_state["_db_respostas"]
     assert len(at.segmented_control) == 3                      # filha sumiu da tela
+
+
+def test_subtema_vira_caixa_com_progresso_e_grava_respostas_de_dentro(monkeypatch):
+    monkeypatch.setenv("TESTE_STATUS", "em_andamento")
+    monkeypatch.setenv("TESTE_SUBTEMA", "1")
+    at = AppTest.from_file(APP, default_timeout=20)
+    at.run()
+
+    caixas = [e for e in at.expander if "Produção de RUC" in e.label]
+    assert len(caixas) == 1 and "0/2 respondidas" in caixas[0].label     # nada respondido ainda → caixa aberta
+    assert len(at.segmented_control) == 3                                  # a pergunta solta + as 2 do sub-tema
+
+    for sc in at.segmented_control:
+        sc.set_value("Sim")
+    [b for b in at.button if "Atualizar" in b.label][0].click()
+    at.run()
+    chamadas = at.session_state["_chamadas_salvar_debug"]
+    assert len(chamadas) == 1 and len(chamadas[0]) == 3                    # respostas dentro da caixa também foram salvas

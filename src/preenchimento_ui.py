@@ -23,6 +23,8 @@ como no projeto da carta Gantt.
 from collections import Counter
 from datetime import date
 
+from contextlib import nullcontext
+
 import streamlit as st
 
 from src.auth import autenticar
@@ -244,19 +246,35 @@ def renderizar_preenchimento(usuario, template: dict):
 
             quadro_filhos = None
             sub_atual = ""
+            caixa = None                    # expander do sub-tema atual (None = pergunta solta)
+            # progresso por sub-tema nesta ronda (só perguntas de topo, usando o que já foi salvo)
+            prog: dict = {}
+            for it in separar_itens(itens)[0]:
+                sub = (it.get("subtema") or "").strip()
+                if sub:
+                    tot, ok = prog.get(sub, (0, 0))
+                    prog[sub] = (tot + 1, ok + ((it["id"], horario["id"]) in respostas_salvas))
             for item, eh_filho in itens_da_ronda(itens, respostas_salvas, horario["id"]):
                 cab, sub_atual = cabecalho_subtema(sub_atual, item, eh_filho)
                 if cab:
-                    st.markdown(f"#### 🔹 {cab}")
-                if eh_filho:
-                    if quadro_filhos is None:
-                        quadro_filhos = st.container(border=True)
-                        quadro_filhos.caption("↳ Perguntas desta parada — a foto do local é obrigatória")
-                    with quadro_filhos:
+                    tot, ok = prog.get(cab, (0, 0))
+                    # aberto enquanto falta responder; fechado (✅) quando tudo já foi respondido
+                    caixa = st.expander(
+                        f"🔹 {cab} — {ok}/{tot} respondidas" + (" ✅" if ok >= tot else ""),
+                        expanded=ok < tot,
+                    )
+                elif not sub_atual and not eh_filho:
+                    caixa = None
+                with (caixa if caixa is not None else nullcontext()):
+                    if eh_filho:
+                        if quadro_filhos is None:
+                            quadro_filhos = st.container(border=True)
+                            quadro_filhos.caption("↳ Perguntas desta parada — a foto do local é obrigatória")
+                        with quadro_filhos:
+                            _desenhar_item(item, horario)
+                    else:
+                        quadro_filhos = None
                         _desenhar_item(item, horario)
-                else:
-                    quadro_filhos = None
-                    _desenhar_item(item, horario)
 
             if eh_vigente_atrasada:
                 chave_just = f"just_{checklist['id']}_{horario['id']}"

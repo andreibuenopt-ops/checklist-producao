@@ -502,5 +502,5 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 - Limite de fotos por pergunta/ronda: `MAX_FOTOS_POR_ITEM = 10` (src/fotos.py) e `MAX_FOTOS` em offline_pwa/offline.html — mudar nos dois.
 
 ## Sub-tema nas perguntas
-- Coluna `checklist_template_itens.subtema` (rodar `sql/migration_subtema.sql`). Perguntas consecutivas com o mesmo sub-tema ganham um título "🔹 ..." no preenchimento, histórico, PDF e offline. Administração → Adicionar perguntas tem o campo "Sub-tema (opcional)".
+- Coluna `checklist_template_itens.subtema` (rodar `sql/migration_subtema.sql`). Perguntas consecutivas com o mesmo sub-tema ganham um título "🔹 ..." (histórico, PDF e offline) e, no preenchimento, uma CAIXA com progresso "N/M respondidas": aberta enquanto falta responder, fechada com ✅ quando completa. Administração → Adicionar perguntas tem o campo "Sub-tema (opcional)".
 - `sql/seed_refinador_ruc.sql`: insere as 8 perguntas de RUC no checklist do Refinador (idempotente; usa o id fixo do "Checklist de inspeções - Refinador" (MDF 2).
