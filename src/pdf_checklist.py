@@ -22,7 +22,7 @@ from reportlab.platypus import (
 )
 
 from src.fotos import agrupar_por_item
-from src.pdf_utils import grade_fotos, texto_seguro
+from src.pdf_utils import anexo_fotos, grade_fotos, texto_seguro
 
 LARGURA_UTIL = 170 * mm
 
@@ -105,6 +105,7 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
     elementos.append(Spacer(1, 5 * mm))
 
     fotos_por_item = agrupar_por_item(dados.get("fotos") or [])
+    grupos_anexo = []   # (rótulo, fotos) das perguntas com mais fotos do que cabe abaixo delas
     for horario in horarios:
         titulo_ronda = f"Ronda das {horario['horario'][:5]}"
         justificativa_ronda = texto_seguro(justificativas_atraso.get(horario["id"], ""))
@@ -122,7 +123,9 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
         linhas = [["Item", "Resposta"]]
 
         def _foto_abaixo(item, horario):
-            grade = grade_fotos(fotos_por_item.get((item["id"], horario["id"]), []), normal, LARGURA_UTIL - 4 * mm)
+            fotos_item = fotos_por_item.get((item["id"], horario["id"]), [])
+            grade = grade_fotos(fotos_item, normal, LARGURA_UTIL - 4 * mm)
+            grupos_anexo.append((f"Ronda {horario['horario'][:5]} — {item['pergunta']}", fotos_item))
             if grade is not None:
                 linhas.append([grade, ""])
                 linhas_foto.append(len(linhas) - 1)
@@ -185,6 +188,8 @@ def gerar_pdf_checklist(dados: dict, logo_bytes: bytes | None = None) -> bytes:
     elementos.append(Paragraph("Comentários", subtitulo_style))
     comentario_limpo = texto_seguro(checklist.get("comentario")) or "—"
     elementos.append(Paragraph(comentario_limpo.replace("\n", "<br/>"), normal))
+
+    elementos += anexo_fotos(grupos_anexo, normal, subtitulo_style, LARGURA_UTIL - 4 * mm)
 
     doc.build(elementos)
     buf.seek(0)

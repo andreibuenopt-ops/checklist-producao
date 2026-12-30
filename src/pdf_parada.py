@@ -11,7 +11,7 @@ from reportlab.platypus import Image as RLImage, KeepTogether, Paragraph, Simple
 
 from src.paradas import fotos_por_pergunta
 from src.pdf_checklist import COR_FUNDO_RESPOSTA, LARGURA_UTIL
-from src.pdf_utils import grade_fotos, texto_seguro
+from src.pdf_utils import anexo_fotos, grade_fotos, texto_seguro
 from src.turnos import formatar_datahora_local
 
 
@@ -60,6 +60,7 @@ def gerar_pdf_parada(dados: dict, logo_bytes: bytes | None = None) -> bytes:
     el += [Paragraph("Perguntas", sub), Spacer(1, 2 * mm)]
     fotos = fotos_por_pergunta(dados.get("fotos", []))
     linhas, fundos, linhas_foto = [["Pergunta", "Resposta"]], [], []
+    grupos_anexo = []
     for item in dados["itens"]:
         idx = len(linhas)
         reg = dados["respostas"].get(item["id"]) or {}
@@ -71,6 +72,7 @@ def gerar_pdf_parada(dados: dict, logo_bytes: bytes | None = None) -> bytes:
         if resp in COR_FUNDO_RESPOSTA:
             fundos.append((idx, COR_FUNDO_RESPOSTA[resp]))
         grade = grade_fotos(fotos.get(item["id"], []), normal, LARGURA_UTIL - 4 * mm)
+        grupos_anexo.append((item["pergunta"], fotos.get(item["id"], [])))
         if grade is not None:                       # fotos logo abaixo da pergunta
             linhas.append([grade, ""])
             linhas_foto.append(len(linhas) - 1)
@@ -83,5 +85,6 @@ def gerar_pdf_parada(dados: dict, logo_bytes: bytes | None = None) -> bytes:
     el.append(t)
 
     el += [Paragraph("Comentários", sub), Paragraph(texto_seguro(p.get("comentario")) or "—", normal)]
+    el += anexo_fotos(grupos_anexo, normal, sub, LARGURA_UTIL - 4 * mm)
     doc.build(el)
     return buf.getvalue()

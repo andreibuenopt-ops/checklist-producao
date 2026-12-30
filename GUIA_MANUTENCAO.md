@@ -508,3 +508,7 @@ Página 🧪 Ecoresinator → aba **📜 Histórico** (`src/ecoresinator_hist_ui
 ## RUC condicional (Refinador)
 - `sql/ruc_condicional.sql`: cria as portas "Houve saída de produção de RUC neste turno?" e "Há produção de RUC neste turno?" e liga as 8 perguntas como sub-perguntas. Elas só aparecem quando a porta é respondida **Sim** (e já contam como obrigatórias nesse caso). Rodar depois de `seed_refinador_ruc.sql`.
 - A caixa do sub-tema conta as perguntas VISÍVEIS (porta + filhas abertas).
+
+## Fotos no PDF (limite abaixo da pergunta + anexo)
+- Abaixo de cada pergunta entram no máximo `FOTOS_NA_PERGUNTA = 3` (src/pdf_utils.py). As demais vão para a seção "Anexo fotográfico" no fim do PDF (checklist e parada), com a pergunta/ronda e a numeração ("fotos 4 a 7"); a pergunta recebe o aviso "+N foto(s) no Anexo".
+- Motivo: a grade fica dentro de UMA linha de tabela, que não quebra de página; 5+ fotos davam `LayoutError` ao gerar o PDF. O limite de envio no app continua `MAX_FOTOS_POR_ITEM = 10` (src/fotos.py).
